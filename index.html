@@ -112,9 +112,11 @@
         transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease;
       }
 
-      .card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 20px 40px -10px rgba(228, 61, 48, 0.12);
+      @media (hover: hover) and (pointer: fine) {
+        .card:hover {
+          transform: translateY(-6px);
+          box-shadow: 0 20px 40px -10px rgba(228, 61, 48, 0.12);
+        }
       }
 
       /* Hero panel */
@@ -1215,6 +1217,272 @@
       }
 
     </style>
+
+    <style id="hawi-sticky-payment-mobile-final">
+      /* Sticky browse section: categories remain pinned for the entire menu. */
+      .glass-nav {
+        background: #FFFFFF;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        border-bottom: 1px solid #E5E7EB;
+        box-shadow: none;
+        transition: background .22s ease, backdrop-filter .22s ease, box-shadow .22s ease, border-color .22s ease;
+      }
+      .menu-browse-area { padding-top: 104px; }
+      #categoryPinSentinel { height: 0; margin: 0; padding: 0; pointer-events: none; }
+      #categoryControls {
+        position: sticky;
+        top: 80px;
+        z-index: 35;
+        min-width: 0;
+        margin: 0 -8px 12px;
+        padding: 7px 8px;
+        border: 1px solid transparent;
+        border-radius: 16px;
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        transition: background .22s ease, border-color .22s ease, box-shadow .22s ease, padding .22s ease;
+      }
+      #categoryControls.is-pinned {
+        background: rgba(255,255,255,.68);
+        -webkit-backdrop-filter: blur(20px) saturate(150%);
+        backdrop-filter: blur(20px) saturate(150%);
+        border-color: rgba(255,255,255,.82);
+        box-shadow: 0 9px 26px rgba(17,17,17,.09);
+      }
+      .glass-nav.is-category-pinned {
+        background: rgba(255,255,255,.66);
+        -webkit-backdrop-filter: blur(18px) saturate(145%);
+        backdrop-filter: blur(18px) saturate(145%);
+        border-bottom-color: rgba(255,255,255,.72);
+        box-shadow: 0 6px 22px rgba(17,17,17,.06);
+      }
+      .glass-nav.is-category-pinned .saved-toggle,
+      .glass-nav.is-category-pinned .header-icon-button {
+        background: rgba(255,255,255,.34);
+        border-color: rgba(255,255,255,.66);
+        box-shadow: none;
+      }
+      #categoryControls #catBar { min-width: 0; flex-wrap: wrap; overflow: visible; }
+      #categoryControls.is-pinned #catBar { flex-wrap: wrap; overflow: visible; }
+
+      /* Payment information and copy controls. */
+      .payment-header-button.has-methods { color: #E56A2F; }
+      .payment-method-card { display:flex; gap:12px; align-items:center; min-width:0; padding:12px; border:1px solid #EEE7DF; border-radius:16px; background:#fff; }
+      .payment-method-qr { width:72px; height:72px; flex:0 0 72px; display:grid; place-items:center; overflow:hidden; object-fit:contain; border-radius:10px; background:#FAF8F5; color:#29231F; }
+      .payment-method-qr img { width:100%; height:100%; object-fit:contain; }
+      .payment-method-info { flex:1; min-width:0; }
+      .payment-method-name { font-size:13px; font-weight:800; color:#29231F; overflow-wrap:anywhere; }
+      .payment-method-detail { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11px; color:#746B63; overflow-wrap:anywhere; margin-top:5px; }
+      .payment-method-detail b { font-weight:800; color:#3F3933; overflow-wrap:anywhere; }
+      .payment-method-note { font-size:10px; color:#9A6B46; line-height:1.45; margin-top:5px; overflow-wrap:anywhere; }
+      .payment-copy-button { margin-top:6px; border:1px solid #F0D6C2; background:#FFF8F2; color:#B95B20; border-radius:9px; padding:7px 11px; font-size:11px; font-weight:800; display:inline-flex; align-items:center; gap:6px; cursor:pointer; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+      .payment-copy-button:hover { background:#FFF0E5; border-color:#EABF9D; }
+      .payment-copy-button:active { transform:scale(.97); }
+      .payment-copy-button.is-copied { background:#ECFDF5; border-color:#A7F3D0; color:#047857; }
+      .payment-empty { font-size:12px; color:#81766C; padding:18px; text-align:center; }
+      @media (max-width:480px) { .payment-method-card { gap:9px; padding:10px; } .payment-method-qr { width:58px; height:58px; flex-basis:58px; } }
+
+      /* On phones: all categories wrap normally until pinned; pinned state is two-row horizontal scroll. */
+      @media (max-width:640px) {
+        #kindBar { flex-wrap:nowrap !important; overflow-x:auto; overflow-y:hidden; white-space:nowrap; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:2px; }
+        #kindBar::-webkit-scrollbar { display:none; }
+        #kindBar > .chip { flex:0 0 auto; padding:7px 10px; font-size:11px; gap:4px; }
+        #catBar { display:flex; flex:1 1 0%; min-width:0; flex-wrap:wrap !important; align-content:flex-start; align-items:flex-start; justify-content:flex-start; gap:6px; overflow:visible !important; white-space:normal !important; padding:0 0 2px; }
+        #catBar::-webkit-scrollbar { display:none; }
+        #catBar > .chip { flex:0 0 auto; max-width:100%; padding:7px 9px; font-size:11px; gap:4px; white-space:nowrap; }
+        #categoryControls.is-pinned { position:sticky; align-items:center; padding:6px 8px; }
+        /* A selected category with four or fewer dishes stays in normal page flow. */
+        #categoryControls.category-pin-disabled {
+          position: static !important;
+          top: auto !important;
+        }
+        #categoryControls.category-pin-disabled #catBar {
+          display: flex !important;
+          flex-wrap: wrap !important;
+          height: auto !important;
+          max-height: none !important;
+          overflow: visible !important;
+          padding: 0 0 2px !important;
+        }
+        /* While pinned, two independent flex rows keep every chip at its natural
+           width. This avoids the blank track space created by a two-row CSS grid. */
+        #categoryControls.is-pinned #catBar {
+          display:flex;
+          flex:1 1 0%;
+          flex-direction:column;
+          align-items:flex-start;
+          justify-content:flex-start;
+          min-width:0;
+          min-height:0;
+          height:63px;
+          max-height:63px;
+          gap:3px;
+          overflow-x:auto !important;
+          overflow-y:hidden !important;
+          flex-wrap:nowrap !important;
+          white-space:nowrap !important;
+          padding:0 24px 0 0;
+          -webkit-overflow-scrolling:touch;
+          overscroll-behavior-x:contain;
+          scrollbar-width:none;
+        }
+        #categoryControls.is-pinned #catBar::-webkit-scrollbar { display:none; width:0; height:0; }
+        #categoryControls.is-pinned #catBar > .category-pinned-row {
+          display:flex;
+          flex:0 0 30px;
+          flex-direction:row;
+          align-items:center;
+          justify-content:flex-start;
+          gap:4px;
+          width:max-content;
+          min-width:max-content;
+          height:30px;
+          white-space:nowrap;
+        }
+        #categoryControls.is-pinned #catBar > .category-pinned-row > .chip {
+          display:inline-flex;
+          flex:none;
+          width:max-content;
+          max-width:calc(100vw - 150px);
+          height:30px;
+          min-height:30px;
+          box-sizing:border-box;
+          padding:7px 9px;
+          gap:4px;
+          /* Match the exact typography used by the normal, unpinned phone chips. */
+          font-family:Inter, system-ui, sans-serif !important;
+          font-size:11px !important;
+          font-weight:600 !important;
+          line-height:normal !important;
+          letter-spacing:normal !important;
+          text-transform:none !important;
+          white-space:nowrap;
+          overflow:hidden;
+          text-overflow:ellipsis;
+        }
+        #categoryControls.has-more-categories::after {
+          content:"›"; position:absolute; z-index:4; top:50%; right:56px;
+          display:block; width:auto; height:auto; padding:0; border:0; border-radius:0;
+          background:none; box-shadow:none; color:#777777; font-size:29px; font-weight:600; line-height:1;
+          pointer-events:none; transform:translateY(-50%);
+          animation:categoryArrowMove 1.3s ease-in-out infinite;
+        }
+        @keyframes categoryArrowMove {
+          0%,100% { transform:translate(0,-50%); opacity:.6; }
+          50% { transform:translate(4px,-50%); opacity:1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          #categoryControls.has-more-categories::after { animation: none !important; }
+        }
+        #menu { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+        #menu > article.card { min-width:0; border-radius:12px; }
+        #menu > .card:only-child { grid-column:1 / -1; }
+        #menu > article.card .menu-image-wrap { position:relative; height:124px; min-height:124px; background:#F9FAFB; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+        #menu > article.card .menu-image-wrap > img { display:block; width:100%; height:100%; max-height:none; object-fit:cover !important; object-position:center; transform:scale(1.04); transform-origin:center; }
+        #menu > article.card .menu-category-tag { top:6px; left:6px; max-width:calc(100% - 12px); padding:3px 6px; font-size:9px; }
+        #menu > article.card > .p-4 { padding:9px; }
+        #menu .kd { width:17px; height:17px; flex:0 0 17px; }
+        #menu .kd iconify-icon { font-size:13px; }
+        #menu h3 { font-size:13px !important; font-weight:800 !important; line-height:1.25; overflow-wrap:anywhere; }
+        #menu .text-xs { font-size:10px; line-height:1.3; }
+        #menu p.text-sm { margin-top:6px; font-size:11px; line-height:1.35; }
+        #menu article .mt-4.pt-2 { margin-top:9px; padding-top:7px; align-items:flex-start; flex-wrap:wrap; }
+        #menu .font-display.text-lg { font-size:13.5px !important; font-weight:800 !important; line-height:1.3; overflow-wrap:anywhere; }
+        .herobox h2 { font-size:clamp(24px,7vw,32px); }
+      }
+      @media (prefers-reduced-motion:reduce) {
+        #categoryControls.has-more-categories::after { animation:none !important; }
+      }
+    </style>
+
+<style id="eddy-ad-bar-style">
+      /* Short ad strip above the categories. Fully hidden while there is no ad,
+         so a menu without ads looks exactly the same as before. The banner is
+         stretched to the full width of its box, so no white space is left. */
+      #eddyAdBar { position: sticky; top: var(--eddy-nav-h, 80px); z-index: 36; display: block; padding: 6px 0 8px; pointer-events: none; }
+      #eddyAdBar[hidden] { display: none; }
+      /* One steady ad band on every screen: never a thin strip on a phone and
+         never a huge block on a wide PC. The picture or banner fills it. */
+      .eddy-ad { pointer-events: auto; position: relative; width: 100%; max-width: 100%; min-height: clamp(72px, 15vw, 92px); max-height: 124px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 6px 18px rgba(17,17,17,.10); }
+      .eddy-ad img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+      .eddy-ad-scale { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      /* The motion banner is zoomed until it touches all four edges of the box,
+         so no empty band is ever left over around it, on any screen. */
+      .eddy-ad-scale iframe { position: absolute; left: 50%; top: 50%; display: block; border: 0; background: transparent; transform-origin: center center; overflow: hidden; }
+      .eddy-ad-link { position: absolute; inset: 0; z-index: 3; display: block; }
+      .eddy-ad-text { display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100%; box-sizing: border-box; gap: 3px; padding: 10px 18px; }
+      .eddy-ad-text b { font-size: clamp(15px, 2.1vw, 30px); line-height: 1.08; font-weight: 900; letter-spacing: -.3px; }
+      .eddy-ad-text span { font-size: clamp(11px, 1.2vw, 16px); line-height: 1.25; opacity: .94; }
+      .eddy-ad-in { animation: eddyAdIn .35s ease both; }
+      @keyframes eddyAdIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+      #categoryControls { top: calc(var(--eddy-nav-h, 80px) + var(--eddy-ad-h, 0px)); }
+      @media (max-width: 560px) {
+        #eddyAdBar { padding: 4px 0 6px; }
+        .eddy-ad { border-radius: 10px; }
+        .eddy-ad-text { padding: 6px 10px; }
+        .eddy-ad-text b { font-size: clamp(13px, 4vw, 18px); }
+        .eddy-ad-text span { font-size: clamp(10px, 3vw, 12px); }
+      }
+      /* While the ad is pinned with the category chips, the strip behind it is
+         the same frosted glass as the pinned header and chips. */
+#eddyAdBar .eddy-ad-glass {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0;
+        background: rgba(255,255,255,.68);
+        -webkit-backdrop-filter: blur(20px) saturate(150%);
+        backdrop-filter: blur(20px) saturate(150%);
+        box-shadow: 0 8px 20px rgba(17,17,17,.05);
+        transition: opacity .22s ease;
+      }
+      #eddyAdBar.is-ad-pinned .eddy-ad-glass { opacity: 1; }
+      #eddyAdBar .eddy-ad { position: relative; z-index: 1; }
+    </style>
+<style id="eddy-collapsible-header">
+      /* The restaurant bar (logo, name, saved, wallet, help) slides away when the
+         guest reads down the menu, and slides back as soon as they scroll up.
+         The ad strip and the pinned category chips follow it, so nothing overlaps. */
+      nav.glass-nav {
+        transition: transform .28s cubic-bezier(.2,.75,.2,1), background .22s ease, backdrop-filter .22s ease, box-shadow .22s ease, border-color .22s ease;
+        will-change: transform;
+      }
+      nav.glass-nav.eddy-nav-hidden { transform: translateY(-110%); box-shadow: none !important; }
+      #eddyAdBar { top: var(--eddy-nav-h, 80px); transition: top .28s cubic-bezier(.2,.75,.2,1); }
+      /* While the ad is pinned with the category chips, the strip behind it becomes
+         the same frosted glass as the pinned header and chips, so the menu behind
+         is blurred instead of running visibly around the ad box. */
+      #eddyAdBar .eddy-ad-glass {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0;
+        background: rgba(255,255,255,.68);
+        -webkit-backdrop-filter: blur(20px) saturate(150%);
+        backdrop-filter: blur(20px) saturate(150%);
+        box-shadow: 0 8px 20px rgba(17,17,17,.05);
+        transition: opacity .22s ease;
+      }
+      #eddyAdBar.is-ad-pinned .eddy-ad-glass { opacity: 1; }
+      #eddyAdBar .eddy-ad { position: relative; z-index: 1; }
+      #categoryControls {
+        top: calc(var(--eddy-nav-h, 80px) + var(--eddy-ad-h, 0px));
+        transition: background .22s ease, border-color .22s ease, box-shadow .22s ease, padding .22s ease, top .28s cubic-bezier(.2,.75,.2,1);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        nav.glass-nav, #eddyAdBar, #categoryControls { transition: none !important; }
+      }
+    </style>
   </head>
 
   <body>
@@ -1222,6 +1490,7 @@
     <nav class="glass-nav fixed top-0 inset-x-0 z-40 h-20 flex items-center">
       <div class="header-inner mx-auto w-full max-w-6xl px-4 flex items-center justify-between">
         <div class="header-brand flex items-center gap-3">
+          <div id="restaurantBrandMark" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#F97316;color:#fff;font-size:16px;font-weight:800;flex-shrink:0">H</div>
           <div>
             <h1 class="text-lg leading-tight">HAWI</h1>
             <p class="text-xs text-steel leading-tight">Ethiopian Kitchen</p>
@@ -1233,6 +1502,9 @@
             <span>SAVED</span>
             <span id="savedCount" class="saved-count" aria-label="Saved dish count">0</span>
           </button>
+          <button id="paymentToggle" type="button" class="header-icon-button payment-header-button" aria-label="Payment methods" title="Payment methods">
+            <iconify-icon icon="lucide:wallet" aria-hidden="true"></iconify-icon>
+          </button>
           <button id="helpToggle" type="button" class="header-icon-button" aria-label="How to use HAWI menu" title="How to use HAWI menu">
             <iconify-icon icon="lucide:info" aria-hidden="true"></iconify-icon>
           </button>
@@ -1240,33 +1512,21 @@
       </div>
     </nav>
 
-    <!-- HERO -->
-    <header class="pt-28 pb-10">
-      <div class="mx-auto max-w-6xl px-4">
-        <div class="herobox brand-grad">
-          <div class="blob" aria-hidden="true"></div>
+    <!-- FILTER BAR + MENU: one tall section keeps categories pinned through the full menu -->
+    <section id="menuBrowseArea" class="menu-browse-area mx-auto max-w-6xl px-4">
+      <!-- Advertising: one banner above every category button (All / Food /
+           Drink + the category chips). Hidden until an ad is live. -->
+      <div id="eddyAdBar" class="eddy-ad-bar" role="complementary" aria-label="Advertisement" hidden></div>
 
-          <p class="eyebrow">Fresh from our kitchen</p>
-
-          <h2>
-            Authentic Ethiopian flavours,<br class="hidden sm:block" />
-            made fresh at HAWI.
-          </h2>
-
-          <p class="text-sm sm:text-base">
-            Explore our menu, discover your favourites, and find something delicious today.
-          </p>
-        </div>
-      </div>
-    </header>
-
-    <!-- FILTER BAR -->
-    <section class="mx-auto max-w-6xl px-4">
-      <div class="mb-4 space-y-3">
+      <div class="mb-4">
         <!-- Food / Drink switch -->
         <div id="kindBar" class="flex flex-wrap gap-2"></div>
+      </div>
 
-        <!-- Category chips with standalone search icon -->
+      <!-- Detect when the category row reaches the fixed header. -->
+      <div id="categoryPinSentinel" aria-hidden="true"></div>
+
+      <!-- Category chips with standalone search icon -->
         <div id="categoryControls" class="flex items-start gap-2">
           <div id="catBar" class="flex flex-1 min-w-0 flex-wrap gap-2"></div>
 
@@ -1352,12 +1612,26 @@
 
         <p id="resultInfo" class="text-xs text-steel"></p>
       </div>
+
+      <!-- Menu cards remain inside the sticky section so the category bar stays pinned to its end. -->
+      <main class="py-6">
+        <div id="menu" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </main>
     </section>
 
-    <!-- MENU -->
-    <main class="mx-auto max-w-6xl px-4 py-6">
-      <div id="menu" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
-    </main>
+    <!-- Payment methods modal, populated from the Menu Supabase project -->
+    <div id="paymentOverlay" class="utility-overlay" hidden aria-hidden="true">
+      <section class="utility-modal" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+        <div class="utility-modal-header">
+          <div class="utility-title-group">
+            <span class="utility-modal-mark"><iconify-icon icon="lucide:credit-card" aria-hidden="true"></iconify-icon></span>
+            <div><h2 id="paymentTitle">Payment methods</h2><p>Available ways to pay</p></div>
+          </div>
+          <button id="paymentClose" type="button" class="utility-close" aria-label="Close payment methods"><iconify-icon icon="lucide:x" aria-hidden="true"></iconify-icon></button>
+        </div>
+        <div id="paymentMethodsList" class="saved-dishes-list"><div class="saved-empty"><p>Loading payment methods…</p></div></div>
+      </section>
+    </div>
 
     <!-- SAVED DISHES: stored locally on this visitor's browser -->
     <div id="savedOverlay" class="utility-overlay" hidden aria-hidden="true">
@@ -1557,6 +1831,28 @@
     </footer>
 
     <script>
+      /* ---------- Warm the complete icon set before visitors need it ---------- */
+      (function preloadHawiIcons() {
+        const hawiIcons = [
+          "lucide:star", "lucide:wallet", "lucide:info", "lucide:search",
+          "lucide:arrow-up-circle", "lucide:rotate-ccw", "lucide:x",
+          "lucide:credit-card", "lucide:utensils", "lucide:heart",
+          "lucide:message-square-text", "lucide:arrow-up-right",
+          "lucide:check-circle-2", "lucide:check", "lucide:copy",
+          "lucide:landmark", "lucide:alert-triangle", "lucide:layout-grid",
+          "lucide:cup-soda", "lucide:list", "lucide:coins",
+          "lucide:banknote", "lucide:gem", "lucide:search-x",
+          "lucide:loader-circle"
+        ];
+        if (!window.customElements || !customElements.whenDefined) return;
+        customElements.whenDefined("iconify-icon").then(() => {
+          const IconifyIcon = customElements.get("iconify-icon");
+          if (IconifyIcon && typeof IconifyIcon.loadIcons === "function") {
+            IconifyIcon.loadIcons(hawiIcons);
+          }
+        }).catch(() => {});
+      })();
+
       /* ---------- Connection to the live menu database ---------- */
       const SUPABASE_URL = "https://jqyrjrhwgintuxhsxpsu.supabase.co";
       const SUPABASE_KEY = "sb_publishable_i_TU_cb2C3TitU9wGAyHmw_cX5cPKMi";
@@ -1564,6 +1860,73 @@
         apikey: SUPABASE_KEY,
         Authorization: "Bearer " + SUPABASE_KEY
       };
+
+      async function copyPaymentNumber(value, button) {
+        const text = String(value || "").trim();
+        if (!text || !button) return;
+        const oldMarkup = button.innerHTML;
+        const legacyCopy = () => {
+          const field = document.createElement("textarea");
+          field.value = text;
+          field.setAttribute("readonly", "");
+          field.style.position = "fixed";
+          field.style.opacity = "0";
+          field.style.pointerEvents = "none";
+          document.body.appendChild(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          if (!copied) throw new Error("Copy command was not accepted");
+        };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try { await navigator.clipboard.writeText(text); } catch (_) { legacyCopy(); }
+          } else { legacyCopy(); }
+          button.classList.add("is-copied");
+          button.innerHTML = '<iconify-icon icon="lucide:check" width="13" aria-hidden="true"></iconify-icon> Copied';
+          window.setTimeout(() => { button.innerHTML = oldMarkup; button.classList.remove("is-copied"); }, 1500);
+        } catch (error) { window.prompt("Copy this payment number:", text); }
+      }
+
+      let paymentMethodsLoaded = false;
+      let paymentMethodsLoading = null;
+      async function loadPaymentMethods() {
+        const root = document.getElementById("paymentMethodsList");
+        if (!root || paymentMethodsLoaded) return;
+        if (paymentMethodsLoading) return paymentMethodsLoading;
+        paymentMethodsLoading = (async () => {
+        try {
+          const response = await fetch(`${SUPABASE_URL}/rest/v1/menu_payment_methods?select=*&is_active=eq.true&order=sort_order.asc`, {headers:H});
+          if (!response.ok) throw new Error(`Payment methods could not be loaded (${response.status}).`);
+          const methods = await response.json();
+          const rows = Array.isArray(methods) ? methods : [];
+          paymentMethodsLoaded = true;
+          const paymentButton = document.getElementById("paymentToggle");
+          if (paymentButton) paymentButton.classList.toggle("has-methods", rows.length > 0);
+          if (!rows.length) { root.innerHTML = '<div class="payment-empty">No payment methods available. Please ask staff for payment information.</div>'; return; }
+          root.innerHTML = rows.map((p, i) => {
+            const account = p.account_number ? `<div class="payment-method-detail"><span>Account:</span><b>${esc(p.account_number)}</b><button type="button" class="payment-copy-button" data-copy-payment="${i}" data-copy-field="account_number" aria-label="Copy ${esc(p.method_name)} account number"><iconify-icon icon="lucide:copy" width="13" aria-hidden="true"></iconify-icon> Copy account number</button></div>` : "";
+            const phone = p.phone_number ? `<div class="payment-method-detail"><span>Phone:</span><b>${esc(p.phone_number)}</b><button type="button" class="payment-copy-button" data-copy-payment="${i}" data-copy-field="phone_number" aria-label="Copy ${esc(p.method_name)} phone number"><iconify-icon icon="lucide:copy" width="13" aria-hidden="true"></iconify-icon> Copy phone number</button></div>` : "";
+            const logo = p.logo_url ? `<img src="${esc(p.logo_url)}" alt="${esc(p.method_name)} logo">` : '<iconify-icon icon="lucide:landmark" width="25" aria-hidden="true"></iconify-icon>';
+            return `<article class="payment-method-card"><div class="payment-method-qr">${logo}</div><div class="payment-method-info"><div class="payment-method-name">${esc(p.method_name || "Payment method")}</div>${p.bank_name || p.method_type ? `<div class="payment-method-detail">${esc(p.bank_name || p.method_type)}</div>` : ""}${p.account_holder ? `<div class="payment-method-detail">Account name: <b>${esc(p.account_holder)}</b></div>` : ""}${account}${phone}${p.instructions ? `<div class="payment-method-note">${esc(p.instructions)}</div>` : ""}</div></article>`;
+          }).join("");
+          root.querySelectorAll("[data-copy-payment]").forEach(button => {
+            button.addEventListener("click", () => {
+              const row = rows[Number(button.getAttribute("data-copy-payment"))];
+              const field = button.getAttribute("data-copy-field");
+              if (row && field && row[field]) copyPaymentNumber(row[field], button);
+            });
+          });
+        } catch (error) {
+          const paymentButton = document.getElementById("paymentToggle");
+          if (paymentButton) paymentButton.classList.remove("has-methods");
+          root.innerHTML = '<div class="payment-empty"><strong>Payment details unavailable</strong><p>Please try again later or ask staff.</p></div>';
+          console.error("HAWI payment methods loading error:", error);
+        }
+        })();
+        await paymentMethodsLoading;
+        paymentMethodsLoading = null;
+      }
 
       const $ = (s) => document.querySelector(s);
       const $$ = (s) => document.querySelectorAll(s);
@@ -1576,6 +1939,49 @@
         "'": "&#39;"
       }[c]));
       const kindOf = (m) => String(m && m.kind || "").toLowerCase() === "drink" ? "drink" : "food";
+
+      /* ---------- Background image warming (TikTok-style ahead loading) ---------- */
+      const warmedMenuImageUrls = new Set();
+      const menuImagePreloadQueue = [];
+      let activeMenuImagePreloads = 0;
+      const MENU_IMAGE_PRELOAD_CONCURRENCY = 3;
+
+      function pumpMenuImagePreloads() {
+        while (activeMenuImagePreloads < MENU_IMAGE_PRELOAD_CONCURRENCY && menuImagePreloadQueue.length) {
+          const task = menuImagePreloadQueue.shift();
+          activeMenuImagePreloads++;
+          const image = new Image();
+          let taskFinished = false;
+          image.decoding = "async";
+          if ("fetchPriority" in image) image.fetchPriority = task.priority;
+          const finish = () => {
+            if (taskFinished) return;
+            taskFinished = true;
+            activeMenuImagePreloads = Math.max(0, activeMenuImagePreloads - 1);
+            pumpMenuImagePreloads();
+          };
+          image.onload = finish;
+          image.onerror = finish;
+          image.src = task.url;
+          if (image.complete) window.setTimeout(finish, 0);
+        }
+      }
+
+      function preloadMenuImages(items) {
+        const urls = [];
+        const seenInThisList = new Set();
+        for (const item of items || []) {
+          const url = String(item && item.image_url || "").trim();
+          if (!url || seenInThisList.has(url) || warmedMenuImageUrls.has(url)) continue;
+          seenInThisList.add(url);
+          urls.push(url);
+        }
+        urls.forEach((url, index) => {
+          warmedMenuImageUrls.add(url);
+          menuImagePreloadQueue.push({ url, priority: index < 8 ? "high" : "low" });
+        });
+        pumpMenuImagePreloads();
+      }
 
       let ITEMS = [];
       let CATS = [];
@@ -1606,24 +2012,27 @@
         return String(m && m.id != null ? m.id : `${m && m.name || ""}|${m && m.category || ""}|${m && m.price || 0}`);
       }
 
+      let savedDishesCache = null;
+      let savedDishKeys = new Set();
       function getSavedDishes() {
+        if (savedDishesCache !== null) return savedDishesCache;
         try {
           const saved = JSON.parse(localStorage.getItem(SAVED_DISHES_KEY) || "[]");
-          return Array.isArray(saved) ? saved.filter((item) => item && typeof item === "object") : [];
-        } catch (error) {
-          return [];
-        }
+          savedDishesCache = Array.isArray(saved) ? saved.filter((item) => item && typeof item === "object") : [];
+        } catch (error) { savedDishesCache = []; }
+        savedDishKeys = new Set(savedDishesCache.map((item) => String(item.key)));
+        return savedDishesCache;
       }
 
       function saveSavedDishes(items) {
-        try { localStorage.setItem(SAVED_DISHES_KEY, JSON.stringify(items)); } catch (error) { /* Browser storage may be unavailable. */ }
+        savedDishesCache = items;
+        savedDishKeys = new Set(items.map((item) => String(item.key)));
+        try { localStorage.setItem(SAVED_DISHES_KEY, JSON.stringify(items)); }
+        catch (error) { /* Browser storage may be unavailable. */ }
         updateSavedCount();
       }
 
-      function isDishSaved(item) {
-        const key = dishKey(item);
-        return getSavedDishes().some((saved) => String(saved.key) === key);
-      }
+      function isDishSaved(item) { getSavedDishes(); return savedDishKeys.has(dishKey(item)); }
 
       function updateSavedCount() {
         const count = document.getElementById("savedCount");
@@ -1701,10 +2110,12 @@
       function closeUtilityModal(id) {
         const overlay = document.getElementById(id);
         if (!overlay) return;
+        const wasOpen = !overlay.hidden || overlay.classList.contains("is-open");
         overlay.classList.remove("is-open");
         overlay.setAttribute("aria-hidden", "true");
         window.setTimeout(() => { overlay.hidden = true; }, 240);
         if (!document.querySelector('.utility-overlay.is-open')) document.body.classList.remove("utility-modal-open");
+        if (id === "savedOverlay" && wasOpen) document.dispatchEvent(new CustomEvent("eddy:saved-dishes-closed"));
       }
 
       function maybeShowCategoryGuidance() {
@@ -1731,7 +2142,7 @@
             if (searchButton) searchButton.classList.remove("category-search-attention");
           }, 2600);
 
-          controls.scrollIntoView({ behavior: "smooth", block: "center" });
+          /* Keep the visitor in control of scrolling; only highlight the category controls. */
         }
       }
 
@@ -1753,7 +2164,10 @@
       }
 
       /* ---------- Read menu and category data from Supabase ---------- */
+      let loadAllInFlight = false;
       async function loadAll() {
+        if (loadAllInFlight || document.visibilityState === "hidden") return;
+        loadAllInFlight = true;
         if (!hasLoaded && !ITEMS.length) {
           setMenuMessage("Please wait while we load the latest dishes…", false);
         }
@@ -1784,11 +2198,21 @@
             }
           });
 
+          const firstLoad = !hasLoaded;
+          const itemsChanged = JSON.stringify(freshItems) !== JSON.stringify(ITEMS);
+          const categoriesChanged = JSON.stringify(categories) !== JSON.stringify(CATS);
+
           ITEMS = freshItems;
           CATS = categories;
+          preloadMenuImages(ITEMS);
+          rebuildMenuIndexes();
           hasLoaded = true;
-          renderBars();
-          renderMenu();
+
+          /* Avoid destroying/rebuilding menu cards every minute when nothing changed. */
+          if (firstLoad || itemsChanged || categoriesChanged) {
+            renderBars();
+            renderMenu();
+          }
         } catch (error) {
           // If a periodic refresh fails, keep the menu already displayed.
           if (!hasLoaded) {
@@ -1796,7 +2220,35 @@
             $("#resultInfo").textContent = "";
           }
           console.error("HAWI menu loading error:", error);
+        } finally {
+          loadAllInFlight = false;
         }
+      }
+
+      /* ---------- Cached indexes for fast category/search filtering ---------- */
+      const itemSearchCache = new WeakMap();
+      let categoryCounts = { all: new Map(), food: new Map(), drink: new Map() };
+      let kindCounts = { food: 0, drink: 0 };
+      function normalizedCategory(value) { return String(value || "").trim().toLowerCase(); }
+      function rebuildMenuIndexes() {
+        categoryCounts = { all: new Map(), food: new Map(), drink: new Map() };
+        kindCounts = { food: 0, drink: 0 };
+        for (const item of ITEMS) {
+          const kind = kindOf(item);
+          kindCounts[kind]++;
+          const category = normalizedCategory(item.category);
+          if (!category) continue;
+          categoryCounts.all.set(category, (categoryCounts.all.get(category) || 0) + 1);
+          categoryCounts[kind].set(category, (categoryCounts[kind].get(category) || 0) + 1);
+        }
+      }
+      function searchableText(item) {
+        let text = itemSearchCache.get(item);
+        if (text === undefined) {
+          text = `${item.name || ""} ${item.description || ""} ${item.category || ""}`.toLowerCase();
+          itemSearchCache.set(item, text);
+        }
+        return text;
       }
 
       /* ---------- Category, kind, search, and price filtering ---------- */
@@ -1811,11 +2263,15 @@
 
       function filtered() {
         const q = F.q.trim().toLowerCase();
-
+        const under = /^(under|below|less than|<|<=|max)\s*([\d.]+)$/.exec(q);
+        const over = /^(over|above|more than|>|>=|min)\s*([\d.]+)$/.exec(q);
+        const range = /^([\d.]+)\s*(?:-|to)\s*([\d.]+)$/.exec(q);
+        const numeric = /^[\d.]+$/.test(q);
+        const category = normalizedCategory(F.cat);
         return ITEMS.filter((m) => {
           if (F.kind !== "all" && kindOf(m) !== F.kind) return false;
 
-          if (F.cat !== "all" && String(m.category || "").toLowerCase() !== F.cat.toLowerCase()) {
+          if (F.cat !== "all" && normalizedCategory(m.category) !== category) {
             return false;
           }
 
@@ -1826,56 +2282,37 @@
 
           if (!q) return true;
 
-          const text = `${m.name || ""} ${m.description || ""} ${m.category || ""}`.toLowerCase();
-          const under = /^(under|below|less than|<|<=|max)\s*([\d.]+)$/.exec(q);
           if (under) return price < Number(under[2]);
-
-          const over = /^(over|above|more than|>|>=|min)\s*([\d.]+)$/.exec(q);
           if (over) return price > Number(over[2]);
-
-          const range = /^([\d.]+)\s*(?:-|to)\s*([\d.]+)$/.exec(q);
           if (range) return price >= Number(range[1]) && price <= Number(range[2]);
-
-          if (/^[\d.]+$/.test(q)) {
-            return price === Number(q) || String(price).includes(q) || price.toFixed(2).includes(q);
-          }
-
-          return text.includes(q);
+          if (numeric) return price === Number(q) || String(price).includes(q) || price.toFixed(2).includes(q);
+          return searchableText(m).includes(q);
         });
       }
 
       function renderBars() {
-        const count = (fn) => ITEMS.filter(fn).length;
 
         $("#kindBar").innerHTML = `
           <button type="button" data-kind="all" class="chip ${F.kind === "all" ? "on" : ""}">
             <iconify-icon icon="lucide:layout-grid"></iconify-icon> All (${ITEMS.length})
           </button>
           <button type="button" data-kind="food" class="chip ${F.kind === "food" ? "on" : ""}">
-            <iconify-icon icon="lucide:utensils"></iconify-icon> Food (${count((m) => kindOf(m) === "food")})
+            <iconify-icon icon="lucide:utensils"></iconify-icon> Food (${kindCounts.food})
           </button>
           <button type="button" data-kind="drink" class="chip ${F.kind === "drink" ? "on" : ""}">
-            <iconify-icon icon="lucide:cup-soda"></iconify-icon> Drinks (${count((m) => kindOf(m) === "drink")})
+            <iconify-icon icon="lucide:cup-soda"></iconify-icon> Drinks (${kindCounts.drink})
           </button>`;
 
         /* Show only the categories that belong to the selected Food/Drinks filter.
            When All is selected, keep the complete category list. */
-        const categoryItems = F.kind === "all"
-          ? ITEMS
-          : ITEMS.filter((m) => kindOf(m) === F.kind);
-        const availableCategoryNames = new Set(
-          categoryItems
-            .map((m) => String(m.category || "").trim().toLowerCase())
-            .filter(Boolean)
-        );
+        const selectedCategoryCounts = categoryCounts[F.kind] || categoryCounts.all;
+        const availableCategoryNames = new Set(selectedCategoryCounts.keys());
         const ordered = CATS
           .filter((c) => F.kind === "all" || availableCategoryNames.has(String(c.name || "").trim().toLowerCase()))
           .slice()
           .sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)));
         const isPhoneLayout = window.matchMedia("(max-width: 640px)").matches;
-        const categoryCount = (categoryName) => categoryItems.filter(
-          (m) => String(m.category || "").toLowerCase() === String(categoryName || "").toLowerCase()
-        ).length;
+        const categoryCount = (categoryName) => selectedCategoryCounts.get(normalizedCategory(categoryName)) || 0;
 
         /* In Food or Drinks mode, show only the matching category chips. The All
            category option is available only in the combined All menu view. */
@@ -1898,92 +2335,133 @@
             <iconify-icon icon="${b.icon}"></iconify-icon> ${b.label}
           </button>`).join("");
 
-        $$("#kindBar [data-kind]").forEach((button) => {
-          button.onclick = () => {
-            F.kind = button.dataset.kind;
-            /* Switch back to all categories so an old category cannot hide new results. */
-            F.cat = "all";
-            hasExplicitlySelectedCategory = false;
-            clearCategoryGuidance();
-            renderBars();
-            renderMenu();
-          };
-        });
-
-        $$("#catBar [data-cat]").forEach((button) => {
-          button.onclick = () => {
-            F.cat = button.dataset.cat;
-            hasExplicitlySelectedCategory = true;
-            clearCategoryGuidance();
-            renderBars();
-            renderMenu();
-          };
-        });
-
-        $$("#priceChips [data-band]").forEach((button) => {
-          button.onclick = () => {
-            const nextBand = button.dataset.band;
-            F.band = F.band === nextBand ? null : nextBand;
-            F.min = null;
-            F.max = null;
-            $("#pMin").value = "";
-            $("#pMax").value = "";
-            renderBars();
-            renderMenu();
-          };
+        /* Delegated chip handlers are attached once outside this render function. */
+        requestAnimationFrame(() => {
+          updateCategoryPinState();
+          updateCategoryScrollHint();
         });
       }
 
-      /* ---------- Menu cards plus the local saved-dishes star ---------- */
+      /* ---------- Progressive menu rendering: show now, prepare what is next ---------- */
+      let menuRenderGeneration = 0;
+      let menuRenderFrame = 0;
+      let activeMenuRenderRows = [];
+      let menuRenderCursor = 0;
+      const MENU_RENDER_BATCH_SIZE = 12;
+
+      function renderMenuCard(m, rowIndex) {
+        const k = kindOf(m);
+        const key = dishKey(m);
+        const saved = isDishSaved(m);
+        const image = m.image_url
+          ? `<div class="menu-image-wrap">
+              <img src="${esc(m.image_url)}" alt="${esc(m.name)}" loading="${rowIndex < 6 ? "eager" : "lazy"}" decoding="async" fetchpriority="${rowIndex < 4 ? "high" : "low"}" class="w-full h-40 object-cover" onerror="this.closest('.menu-image-wrap').remove()">
+              <span class="menu-category-tag">${esc(m.category || "Dish")}</span>
+            </div>`
+          : `<div class="menu-image-wrap h-40 bg-cloud grid place-items-center text-steel text-2xl" aria-hidden="true"><iconify-icon icon="lucide:utensils"></iconify-icon><span class="menu-category-tag">${esc(m.category || "Dish")}</span></div>`;
+
+        return `<article class="card overflow-hidden flex flex-col">
+          ${image}
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="flex items-start gap-2">
+              <span class="kd" title="${k === "drink" ? "Drink" : "Food"}" role="img" aria-label="${k === "drink" ? "Drink" : "Food"}">
+                <iconify-icon icon="${k === "drink" ? "lucide:cup-soda" : "lucide:utensils"}" aria-hidden="true"></iconify-icon>
+              </span>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-base leading-tight">${esc(m.name)}</h3>
+                <p class="text-xs text-steel">${esc(m.category || "")}</p>
+              </div>
+            </div>
+            <p class="text-sm text-steel mt-2 line-clamp-2">${esc(m.description || "")}</p>
+            <div class="mt-4 pt-2 border-t border-cool dish-price-save-row">
+              <span class="font-display text-lg brand-text">${money(m.price)}</span>
+              <button type="button" class="dish-save-button ${saved ? "is-saved" : ""}" data-save-dish="${esc(key)}" aria-label="${saved ? "Remove from saved dishes" : "Save dish"}: ${esc(m.name)}" aria-pressed="${saved ? "true" : "false"}" title="${saved ? "Remove from saved" : "Save this dish"}"><iconify-icon icon="lucide:star" aria-hidden="true"></iconify-icon></button>
+            </div>
+          </div>
+        </article>`;
+      }
+
+      function appendNextMenuBatch(generation) {
+        if (generation !== menuRenderGeneration) return;
+        const root = document.getElementById("menu");
+        if (!root) return;
+
+        const end = Math.min(menuRenderCursor + MENU_RENDER_BATCH_SIZE, activeMenuRenderRows.length);
+        let html = "";
+        for (let index = menuRenderCursor; index < end; index++) {
+          html += renderMenuCard(activeMenuRenderRows[index], index);
+        }
+        if (html) root.insertAdjacentHTML("beforeend", html);
+        menuRenderCursor = end;
+        updateSavedCount();
+
+        if (menuRenderCursor < activeMenuRenderRows.length) {
+          menuRenderFrame = requestAnimationFrame(() => appendNextMenuBatch(generation));
+        } else {
+          menuRenderFrame = 0;
+        }
+      }
+
       function renderMenu() {
         const rows = filtered();
+        const root = document.getElementById("menu");
+        if (!root) return;
+
+        menuRenderGeneration++;
+        const generation = menuRenderGeneration;
+        if (menuRenderFrame) cancelAnimationFrame(menuRenderFrame);
+        menuRenderFrame = 0;
+        activeMenuRenderRows = rows;
+        menuRenderCursor = 0;
+        root.replaceChildren();
         $("#resultInfo").textContent = `${rows.length} of ${ITEMS.length} menu items shown`;
 
-        $("#menu").innerHTML = rows.length
-          ? rows.map((m) => {
-              const k = kindOf(m);
-              const key = dishKey(m);
-              const saved = isDishSaved(m);
-              const image = m.image_url
-                ? `<div class="menu-image-wrap">
-                    <img src="${esc(m.image_url)}" alt="${esc(m.name)}" loading="lazy" class="w-full h-40 object-cover" onerror="this.closest('.menu-image-wrap').remove()">
-                    <span class="menu-category-tag">${esc(m.category || "Dish")}</span>
-                  </div>`
-                : `<div class="menu-image-wrap h-40 bg-cloud grid place-items-center text-steel text-2xl" aria-hidden="true"><iconify-icon icon="lucide:utensils"></iconify-icon><span class="menu-category-tag">${esc(m.category || "Dish")}</span></div>`;
+        if (!rows.length) {
+          root.innerHTML = `<div class="card p-10 text-center sm:col-span-2 lg:col-span-3">
+            <div class="mx-auto w-14 h-14 rounded-2xl bg-cloud grid place-items-center text-steel text-2xl">
+              <iconify-icon icon="lucide:search-x"></iconify-icon>
+            </div>
+            <h3 class="mt-4 text-lg">Nothing matches</h3>
+            <p class="text-sm text-steel mt-1">Try another category, food/drink type, search, or price range.</p>
+          </div>`;
+          updateSavedCount();
+          return;
+        }
 
-              return `<article class="card overflow-hidden flex flex-col">
-                ${image}
-                <div class="p-4 flex-1 flex flex-col">
-                  <div class="flex items-start gap-2">
-                    <span class="kd" title="${k === "drink" ? "Drink" : "Food"}" role="img" aria-label="${k === "drink" ? "Drink" : "Food"}">
-                      <iconify-icon icon="${k === "drink" ? "lucide:cup-soda" : "lucide:utensils"}" aria-hidden="true"></iconify-icon>
-                    </span>
-                    <div class="flex-1 min-w-0">
-                      <h3 class="text-base leading-tight">${esc(m.name)}</h3>
-                      <p class="text-xs text-steel">${esc(m.category || "")}</p>
-                    </div>
-                  </div>
-                  <p class="text-sm text-steel mt-2 line-clamp-2">${esc(m.description || "")}</p>
-                  <div class="mt-4 pt-2 border-t border-cool dish-price-save-row">
-                    <span class="font-display text-lg brand-text">${money(m.price)}</span>
-                    <button type="button" class="dish-save-button ${saved ? "is-saved" : ""}" data-save-dish="${esc(key)}" aria-label="${saved ? "Remove from saved dishes" : "Save dish"}: ${esc(m.name)}" aria-pressed="${saved ? "true" : "false"}" title="${saved ? "Remove from saved" : "Save this dish"}"><iconify-icon icon="lucide:star" aria-hidden="true"></iconify-icon></button>
-                  </div>
-                </div>
-              </article>`;
-            }).join("")
-          : `<div class="card p-10 text-center sm:col-span-2 lg:col-span-3">
-              <div class="mx-auto w-14 h-14 rounded-2xl bg-cloud grid place-items-center text-steel text-2xl">
-                <iconify-icon icon="lucide:search-x"></iconify-icon>
-              </div>
-              <h3 class="mt-4 text-lg">Nothing matches</h3>
-              <p class="text-sm text-steel mt-1">Try another category, food/drink type, search, or price range.</p>
-            </div>`;
-
-        $$("#menu [data-save-dish]").forEach((button) => {
-          button.addEventListener("click", () => toggleSavedDish(button.dataset.saveDish));
-        });
-        updateSavedCount();
+        /* The first batch appears immediately; the rest is appended frame by frame. */
+        appendNextMenuBatch(generation);
       }
+
+      document.getElementById("kindBar").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-kind]");
+        if (!button) return;
+        F.kind = button.dataset.kind;
+        F.cat = "all";
+        hasExplicitlySelectedCategory = false;
+        clearCategoryGuidance();
+        renderBars(); renderMenu();
+      });
+      document.getElementById("catBar").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-cat]");
+        if (!button) return;
+        F.cat = button.dataset.cat;
+        hasExplicitlySelectedCategory = true;
+        clearCategoryGuidance();
+        renderBars(); renderMenu();
+      });
+      document.getElementById("priceChips").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-band]");
+        if (!button) return;
+        const nextBand = button.dataset.band;
+        F.band = F.band === nextBand ? null : nextBand;
+        F.min = null; F.max = null;
+        $("#pMin").value = ""; $("#pMax").value = "";
+        renderBars(); renderMenu();
+      });
+      document.getElementById("menu").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-save-dish]");
+        if (button) toggleSavedDish(button.dataset.saveDish);
+      });
 
       /* ---------- Search and price-filter panel ---------- */
       function setSearchPanelOpen(opening) {
@@ -2003,9 +2481,14 @@
       /* Close the search/filter panel with the plain X; keep current filters intact. */
       $("#searchClose").onclick = () => setSearchPanelOpen(false);
 
+      let searchRenderFrame = 0;
       $("#q").oninput = (event) => {
         F.q = event.target.value;
-        renderMenu();
+        if (searchRenderFrame) cancelAnimationFrame(searchRenderFrame);
+        searchRenderFrame = requestAnimationFrame(() => {
+          searchRenderFrame = 0;
+          renderMenu();
+        });
       };
 
       $("#pApply").onclick = () => {
@@ -2048,10 +2531,15 @@
 
       /* ---------- Saved-dishes list and short usage guide ---------- */
       $("#savedToggle").addEventListener("click", () => openUtilityModal("savedOverlay"));
+      $("#paymentToggle").addEventListener("click", () => { loadPaymentMethods(); openUtilityModal("paymentOverlay"); });
+      document.addEventListener("eddy:saved-dishes-closed", () => {
+        window.setTimeout(() => { loadPaymentMethods(); openUtilityModal("paymentOverlay"); }, 260);
+      });
+      $("#paymentClose").addEventListener("click", () => closeUtilityModal("paymentOverlay"));
       $("#helpToggle").addEventListener("click", () => openUtilityModal("helpOverlay"));
       $("#savedClose").addEventListener("click", () => closeUtilityModal("savedOverlay"));
       $("#helpClose").addEventListener("click", () => closeUtilityModal("helpOverlay"));
-      ["savedOverlay", "helpOverlay"].forEach((id) => {
+      ["savedOverlay", "helpOverlay", "paymentOverlay"].forEach((id) => {
         const overlay = document.getElementById(id);
         overlay.addEventListener("click", (event) => {
           if (event.target === overlay) closeUtilityModal(id);
@@ -2061,9 +2549,118 @@
         if (event.key === "Escape") {
           closeUtilityModal("savedOverlay");
           closeUtilityModal("helpOverlay");
+          closeUtilityModal("paymentOverlay");
         }
       });
-      window.addEventListener("scroll", maybeShowCategoryGuidance, { passive: true });
+
+      /* ---------- Responsive category pinning ---------- */
+      function updateCategoryScrollHint() {
+        const controls = document.getElementById("categoryControls");
+        const catBar = document.getElementById("catBar");
+        if (!controls || !catBar) return;
+
+        const isPhone = window.matchMedia("(max-width: 640px)").matches;
+        const remaining = catBar.scrollWidth - catBar.clientWidth - catBar.scrollLeft;
+        const hasMore = isPhone && controls.classList.contains("is-pinned") &&
+          catBar.scrollWidth > catBar.clientWidth + 3 && remaining > 3;
+        controls.classList.toggle("has-more-categories", hasMore);
+      }
+
+      function getSelectedCategoryDishCount() {
+        if (!F.cat || F.cat === "all") return null;
+        const selectedName = String(F.cat).trim().toLowerCase();
+        const counts = categoryCounts[F.kind] || categoryCounts.all;
+        return counts.get(selectedName) || 0;
+      }
+
+      /* Build the mobile pinned strip as two natural-width rows. Alternating
+         chips across rows keeps the original left-to-right category order while
+         avoiding artificial blank space between equal-width grid tracks. */
+      function syncPinnedCategoryRows(enable) {
+        const catBar = document.getElementById("catBar");
+        if (!catBar) return;
+
+        const existingRows = Array.from(catBar.querySelectorAll(":scope > .category-pinned-row"));
+        if (enable) {
+          if (existingRows.length === 2) return;
+          const buttons = Array.from(catBar.querySelectorAll(":scope > [data-cat]"));
+          if (!buttons.length) return;
+
+          const firstRow = document.createElement("div");
+          const secondRow = document.createElement("div");
+          firstRow.className = "category-pinned-row";
+          secondRow.className = "category-pinned-row";
+          firstRow.setAttribute("aria-label", "Menu categories row one");
+          secondRow.setAttribute("aria-label", "Menu categories row two");
+
+          buttons.forEach((button, index) => {
+            button.dataset.categoryPinOrder = String(index);
+            (index % 2 === 0 ? firstRow : secondRow).appendChild(button);
+          });
+          catBar.replaceChildren(firstRow, secondRow);
+          return;
+        }
+
+        if (!existingRows.length) return;
+        const buttons = existingRows
+          .flatMap((row) => Array.from(row.children))
+          .sort((a, b) => Number(a.dataset.categoryPinOrder || 0) - Number(b.dataset.categoryPinOrder || 0));
+        buttons.forEach((button) => {
+          delete button.dataset.categoryPinOrder;
+          catBar.appendChild(button);
+        });
+        existingRows.forEach((row) => row.remove());
+      }
+
+      function updateCategoryPinState() {
+        const sentinel = document.getElementById("categoryPinSentinel");
+        const controls = document.getElementById("categoryControls");
+        const nav = document.querySelector(".glass-nav");
+        const catBar = document.getElementById("catBar");
+        if (!sentinel || !controls || !nav) return;
+
+        const isPhone = window.matchMedia("(max-width: 640px)").matches;
+        const selectedCount = getSelectedCategoryDishCount();
+        const disableMobilePin = isPhone && F.cat !== "all" && selectedCount <= 4;
+        controls.classList.toggle("category-pin-disabled", disableMobilePin);
+
+        const headerBottom = nav.getBoundingClientRect().bottom;
+        const hasReachedHeader = window.scrollY > 0 && sentinel.getBoundingClientRect().top <= headerBottom + 1;
+        const wasPinned = controls.classList.contains("is-pinned");
+        const isPinned = hasReachedHeader && !disableMobilePin;
+
+        controls.classList.toggle("is-pinned", isPinned);
+        nav.classList.toggle("is-category-pinned", isPinned);
+        syncPinnedCategoryRows(isPinned && isPhone);
+
+        /* Reset the horizontal strip whenever the bar returns to normal flow. */
+        if (wasPinned && !isPinned && catBar) catBar.scrollLeft = 0;
+        updateCategoryScrollHint();
+      }
+
+      const categoryScrollBar = document.getElementById("catBar");
+      if (categoryScrollBar) {
+        categoryScrollBar.addEventListener("scroll", updateCategoryScrollHint, { passive: true });
+      }
+
+      let categoryScrollFrame = 0;
+      window.addEventListener("scroll", () => {
+        if (categoryScrollFrame) return;
+        categoryScrollFrame = requestAnimationFrame(() => {
+          categoryScrollFrame = 0;
+          maybeShowCategoryGuidance();
+          updateCategoryPinState();
+        });
+      }, { passive: true });
+      window.addEventListener("resize", () => {
+        updateCategoryPinState();
+        updateCategoryScrollHint();
+      }, { passive: true });
+      requestAnimationFrame(() => {
+        updateCategoryPinState();
+        updateCategoryScrollHint();
+      });
+
       updateSavedCount();
 
       /* ---------- Guest reviews: submit to the existing Supabase reviews table ---------- */
@@ -2262,8 +2859,293 @@
 
       initReviewPrompt();
 
+      /* ---------- Advertising: short banners above the categories, managed in the builder ---------- */
+      (function eddyMenuAds() {
+        const bar = document.getElementById("eddyAdBar");
+        if (!bar) return;
+        const AD_SIZES = { xl: [970, 90], lg: [728, 90], md: [468, 60], sm: [320, 50], micro: [300, 50] };
+        const AD_VIEW_KEY = "eddy_ad_views";
+        const AD_ROTATE_MS = 12 * 1000;
+        let adList = [];
+        let adIndex = 0;
+
+        /* The ads come from the same place the EDDY builder's Advertising page
+           writes them, so an ad made there shows on this menu too. Only the ads
+           use this connection; the menu, categories, payments and reviews keep
+           using this site's own Supabase project above. */
+        const ADS_SUPABASE_URL = "https://arelkkugmhzcgksfjxre.supabase.co";
+        const ADS_SUPABASE_KEY = "sb_publishable_xchrADkFKzcQCFSsXTuwbQ_1Qw_VQQY";
+        const ADS_HEADERS = { apikey: ADS_SUPABASE_KEY, Authorization: "Bearer " + ADS_SUPABASE_KEY };
+
+        function adSize(ad) {
+          const size = AD_SIZES[ad.size_key] || AD_SIZES.lg;
+          return { w: size[0], h: size[1] };
+        }
+
+        function adDay() {
+          const d = new Date();
+          return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        }
+
+        /* How many times this browser has seen each ad today. Kept on the phone only. */
+        function adViews() {
+          try {
+            const raw = JSON.parse(window.localStorage.getItem(AD_VIEW_KEY) || "{}");
+            if (!raw || raw.day !== adDay() || typeof raw.ads !== "object" || !raw.ads) return { day: adDay(), ads: {} };
+            return raw;
+          } catch (error) { return { day: adDay(), ads: {} }; }
+        }
+
+        function adSeen(id) {
+          return Number(adViews().ads[id] || 0);
+        }
+
+        function adCountView(id) {
+          try {
+            const state = adViews();
+            state.ads[id] = Number(state.ads[id] || 0) + 1;
+            window.localStorage.setItem(AD_VIEW_KEY, JSON.stringify(state));
+          } catch (error) { /* private mode: the ad still shows */ }
+        }
+
+        function adLive(ad) {
+          if (!ad || ad.is_active === false) return false;
+          const now = Date.now();
+          if (ad.starts_at && new Date(ad.starts_at).getTime() > now) return false;
+          if (ad.ends_at && new Date(ad.ends_at).getTime() < now) return false;
+          const limit = Number(ad.views_per_day || 0);
+          if (limit > 0 && adSeen(ad.id) >= limit) return false;
+          return true;
+        }
+
+        function adLink(ad) {
+          const url = String(ad.link_url || "").trim();
+          return /^https?:\/\//i.test(url) ? url : "";
+        }
+
+        /* Zoom a motion banner until it fills the whole ad box. Whichever side
+           is short is stretched up, and the little bit that runs over is cut
+           evenly in the middle, so the box never shows an empty leftover part. */
+        function adFit(frame) {
+          const wrap = frame.parentElement;
+          if (!wrap) return;
+          const box = wrap.parentElement;
+          const targetW = Number(frame.style.width.replace("px", "")) || frame.offsetWidth || 1;
+          const targetH = Number(frame.style.height.replace("px", "")) || frame.offsetHeight || 1;
+          const boxW = (box ? box.clientWidth : 0) || wrap.clientWidth || targetW;
+          const boxH = (box ? box.clientHeight : 0) || targetH;
+          if (!boxW || !boxH || !targetW || !targetH) return;
+          const scale = Math.max(boxW / targetW, boxH / targetH);
+          frame.style.transform = "translate(-50%, -50%) scale(" + scale + ")";
+          wrap.style.height = boxH + "px";
+        }
+
+        function adMarkup(ad) {
+          const size = adSize(ad);
+          const link = adLink(ad);
+          const box = document.createElement("div");
+          box.className = "eddy-ad eddy-ad-in";
+          /* Same shape as the ad size, but stretched to the full width of the
+             strip so the picture or banner always fills its box completely. */
+          box.style.aspectRatio = size.w + " / " + size.h;
+
+          if (ad.ad_type === "image" && ad.image_data) {
+            const img = document.createElement("img");
+            img.src = ad.image_data;
+            img.alt = ad.title || "Advertisement";
+            box.appendChild(img);
+          } else if (ad.ad_type === "html" && ad.html_code) {
+            const wrap = document.createElement("div");
+            wrap.className = "eddy-ad-scale";
+            wrap.style.height = size.h + "px";
+            const frame = document.createElement("iframe");
+            frame.setAttribute("data-ad-frame", "1");
+            frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+            frame.setAttribute("title", ad.title || "Advertisement");
+            frame.setAttribute("scrolling", "no");
+            frame.style.width = size.w + "px";
+            frame.style.height = size.h + "px";
+            frame.srcdoc = String(ad.html_code);
+            wrap.appendChild(frame);
+            box.appendChild(wrap);
+          } else {
+            const card = document.createElement("div");
+            card.className = "eddy-ad-text";
+            card.style.background = ad.text_bg || "#F97316";
+            card.style.color = ad.text_color || "#ffffff";
+            card.style.textAlign = ad.text_align || "center";
+            card.style.alignItems = ad.text_align === "left" ? "flex-start" : ad.text_align === "right" ? "flex-end" : "center";
+            card.style.justifyContent = ad.text_valign === "top" ? "flex-start" : ad.text_valign === "bottom" ? "flex-end" : "center";
+            const title = document.createElement("b");
+            title.textContent = ad.headline || ad.title || "Advertisement";
+            card.appendChild(title);
+            if (ad.subtext) {
+              const sub = document.createElement("span");
+              sub.textContent = ad.subtext;
+              card.appendChild(sub);
+            }
+            box.appendChild(card);
+          }
+
+          if (link) {
+            const a = document.createElement("a");
+            a.className = "eddy-ad-link";
+            a.href = link;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.setAttribute("aria-label", (ad.title || "Advertisement") + " — opens in a new tab");
+            box.appendChild(a);
+          }
+          return box;
+        }
+
+        /* Full-width frosted layer behind the ad, fitted with exact pixels so the
+           page never grows a sideways scrollbar. */
+        const glass = document.createElement("div");
+        glass.className = "eddy-ad-glass";
+        glass.setAttribute("aria-hidden", "true");
+
+        function adGlassFit() {
+          try {
+            const rect = bar.getBoundingClientRect();
+            const width = document.documentElement.clientWidth || window.innerWidth || 0;
+            if (!width) return;
+            glass.style.left = (-rect.left) + "px";
+            glass.style.width = width + "px";
+          } catch (error) { /* layout only */ }
+        }
+
+        /* The ad strip and the category chips pin together, so it borrows their state. */
+        const pinSource = document.getElementById("categoryControls");
+        function adSyncPinned() {
+          bar.classList.toggle("is-ad-pinned", !!(pinSource && pinSource.classList.contains("is-pinned")));
+        }
+        if (pinSource && typeof window.MutationObserver === "function") {
+          new MutationObserver(adSyncPinned).observe(pinSource, { attributes: true, attributeFilter: ["class"] });
+        }
+
+        function adSetHeight() {
+          try {
+            document.documentElement.style.setProperty("--eddy-ad-h", bar.hidden ? "0px" : bar.offsetHeight + "px");
+          } catch (error) { /* layout only */ }
+        }
+
+        function adShow(index) {
+          if (!adList.length) {
+            bar.hidden = true;
+            bar.innerHTML = "";
+            adSetHeight();
+            return;
+          }
+          adIndex = ((index % adList.length) + adList.length) % adList.length;
+          const ad = adList[adIndex];
+          bar.innerHTML = "";
+          bar.appendChild(glass);
+          bar.appendChild(adMarkup(ad));
+          bar.hidden = false;
+          adCountView(ad.id);
+          adSyncPinned();
+          window.requestAnimationFrame(function () {
+            bar.querySelectorAll("[data-ad-frame]").forEach(adFit);
+            adGlassFit();
+            adSetHeight();
+          });
+          /* The band settles a moment after the ad appears (fonts, pictures), so
+             fit it once more so nothing is left over. */
+          window.setTimeout(function () {
+            bar.querySelectorAll("[data-ad-frame]").forEach(adFit);
+            adGlassFit();
+            adSetHeight();
+          }, 300);
+        }
+
+        function adLoad() {
+          const url = `${ADS_SUPABASE_URL}/rest/v1/menu_ads?select=*&is_active=eq.true&order=sort_order.asc,created_at.asc`;
+          fetch(url, { headers: ADS_HEADERS }).then(function (response) {
+            if (!response.ok) return [];
+            return response.json();
+          }).then(function (rows) {
+            const live = Array.isArray(rows) ? rows.filter(adLive) : [];
+            if (!live.length) return;
+            adList = live;
+            adShow(0);
+            /* Several live ads take turns instead of taking the whole screen. */
+            if (adList.length > 1) {
+              window.setInterval(function () {
+                if (document.visibilityState === "hidden") return;
+                adShow(adIndex + 1);
+              }, AD_ROTATE_MS);
+            }
+          }).catch(function () { /* an ad never holds the menu back */ });
+        }
+
+        window.addEventListener("resize", function () {
+          bar.querySelectorAll("[data-ad-frame]").forEach(adFit);
+          adGlassFit();
+          adSetHeight();
+        });
+
+        if (document.readyState === "complete") window.setTimeout(adLoad, 900);
+        else window.addEventListener("load", function () { window.setTimeout(adLoad, 900); });
+      })();
+
+      /* ---------- Collapsible restaurant header (scroll down hides, scroll up shows) ---------- */
+      (function eddyCollapsibleHeader() {
+        const nav = document.querySelector("nav.glass-nav");
+        if (!nav) return;
+        const HIDE_AFTER = 110; /* stay visible near the very top of the menu */
+        const MOVE = 6;         /* a small scroll is enough to react */
+        let lastY = window.scrollY || window.pageYOffset || 0;
+        let hidden = false;
+        let queued = false;
+
+        function navHeight() {
+          const height = Math.round(nav.getBoundingClientRect().height);
+          return height > 0 ? height : 80;
+        }
+
+        function setHidden(next) {
+          if (next === hidden) return;
+          hidden = next;
+          nav.classList.toggle("eddy-nav-hidden", hidden);
+          /* 0px while hidden so the ad and the categories take that space back. */
+          document.documentElement.style.setProperty("--eddy-nav-h", hidden ? "0px" : navHeight() + "px");
+        }
+
+        function decide() {
+          queued = false;
+          const y = Math.max(0, window.scrollY || window.pageYOffset || 0);
+          const moved = y - lastY;
+          if (y <= HIDE_AFTER) { setHidden(false); lastY = y; return; }
+          if (moved > MOVE) { lastY = y; setHidden(true); return; }
+          if (moved < -MOVE) { lastY = y; setHidden(false); return; }
+        }
+
+        /* Publish the real header height right away, so the ad strip and the
+           pinned chips start exactly under the bar (80px on this page). */
+        document.documentElement.style.setProperty("--eddy-nav-h", navHeight() + "px");
+
+        window.addEventListener("scroll", function () {
+          if (queued) return;
+          queued = true;
+          window.requestAnimationFrame(decide);
+        }, { passive: true });
+
+        window.addEventListener("resize", function () {
+          document.documentElement.style.setProperty("--eddy-nav-h", hidden ? "0px" : navHeight() + "px");
+        });
+      })();
+
       /* Initial menu load and periodic refresh keep the menu connected to Supabase. */
-      loadAll();
+      loadAll().then(() => {
+        /* Warm the hidden payment panel after the main menu has priority. */
+        const warmPaymentPanel = () => loadPaymentMethods();
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(warmPaymentPanel, { timeout: 3500 });
+        } else {
+          window.setTimeout(warmPaymentPanel, 1100);
+        }
+      });
       setInterval(loadAll, 60000);
     </script>
   </body>
